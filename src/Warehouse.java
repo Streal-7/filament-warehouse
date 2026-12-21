@@ -222,6 +222,10 @@ public class Warehouse {
         removalRecords.add(removalRecord);
     }
 
+    void addRemovalRecord(RemovalRecord record) {
+        removalRecords.add(record);
+    }
+
      List<Spool> getSpools(){
         return new ArrayList<>(spools);
     }
@@ -229,6 +233,7 @@ public class Warehouse {
    public void addWriteOff(WriteOff writeOff){
        spendRecords.add(writeOff);
    }
+
 }
 
 

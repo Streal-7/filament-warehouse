@@ -480,6 +480,50 @@ public class SpoolTest {
         } finally {
             Files.deleteIfExists(path);
         }
+
+        RemovalRecord defective = new RemovalRecord(
+                "PETG", "Красный", 75.5, 1800, RemovalReason.DEFECT);
+        RemovalRecord usedUpForFileTest = new RemovalRecord(
+                "PETG", "Синий", 0, 1800, RemovalReason.USED_UP);
+
+        List<RemovalRecord> removalRecordList = List.of(defective, usedUpForFileTest);
+        Path pathRemovalRecord = Files.createTempFile("RemovalRecord-test-", ".txt");
+
+        try {
+            RemovalRecordFileStorage.saveToFile(pathRemovalRecord, removalRecordList);
+            List<RemovalRecord> loadedRecords =
+                    RemovalRecordFileStorage.loadFromFile(pathRemovalRecord);
+
+            boolean sameSize = removalRecordList.size() == loadedRecords.size();
+            check("Количество записей в журнале удалений совпадает", sameSize);
+
+            if (sameSize) {
+                for (int i = 0; i < removalRecordList.size(); i++) {
+                    RemovalRecord expected = removalRecordList.get(i);
+                    RemovalRecord actual = loadedRecords.get(i);
+                    String label = "Запись удаления №" + (i + 1) + " — ";
+
+                    check(label + "материал совпадает",
+                            expected.getMaterial().equals(actual.getMaterial()));
+                    check(label + "цвет совпадает",
+                            expected.getColor().equals(actual.getColor()));
+                    check(label + "вес совпадает",
+                            expected.getGrams() == actual.getGrams());
+                    check(label + "цена за кг совпадает",
+                            expected.getPricePerKg() == actual.getPricePerKg());
+                    check(label + "причина совпадает",
+                            expected.getReason() == actual.getReason());
+                }
+
+                check("Потери от брака после загрузки — 135,90 ₽",
+                        approxEquals(loadedRecords.get(0).lossCost(), 135.90, 0.001));
+                check("Потери по закончившейся катушке после загрузки — 0 ₽",
+                        approxEquals(loadedRecords.get(1).lossCost(), 0.0, 0.001));
+            }
+        } finally {
+            Files.deleteIfExists(pathRemovalRecord);
+        }
+
     }
 
 
