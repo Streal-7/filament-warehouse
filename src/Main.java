@@ -10,9 +10,14 @@ public class Main {
     static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
-            Path path = Path.of("spools.txt");
-            System.out.println(path.toAbsolutePath());
-            if (!loadSpools(path)){
+            Path spoolsPath = Path.of("spools.txt");
+            Path writeOffsPath = Path.of("writeOffs.txt");
+
+            System.out.println(spoolsPath.toAbsolutePath());
+            if (!loadSpools(spoolsPath)){
+                return;
+            }
+            if (!loadWriteOffs(writeOffsPath)){
                 return;
             }
         while (true) {
@@ -57,7 +62,8 @@ public class Main {
 
         }
         try{
-            WarehouseFileStorage.saveToFile(path, warehouse.getSpools());
+            WarehouseFileStorage.saveToFile(spoolsPath, warehouse.getSpools());
+            WriteOffFileStorage.saveToFile(writeOffsPath, warehouse.getSpendRecords());
         }catch (IOException e){
             System.out.println("Ошибка сохранения");
         }
@@ -407,4 +413,21 @@ public class Main {
         }
         return true;
     }
+
+    static boolean loadWriteOffs(Path path) {
+        try {
+            List<WriteOff> writeOffs = WriteOffFileStorage.loadFromFile(path);
+            for (WriteOff writeOff : writeOffs) {
+                warehouse.addWriteOff(writeOff);
+            }
+        } catch (NoSuchFileException e) {
+            System.out.println("Журнал списаний пока не создан. Начинаем с пустого журнала");
+            return true;
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Ошибка " + e);
+            return false;
+        }
+        return true;
+    }
+
 }

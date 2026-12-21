@@ -225,6 +225,10 @@ public class Warehouse {
      List<Spool> getSpools(){
         return new ArrayList<>(spools);
     }
+
+   public void addWriteOff(WriteOff writeOff){
+       spendRecords.add(writeOff);
+   }
 }
 
 
