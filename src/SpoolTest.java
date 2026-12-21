@@ -445,6 +445,41 @@ public class SpoolTest {
         } finally {
             Files.deleteIfExists(path);
         }
+
+        WriteOff writeOff1 = new WriteOff("PLA", "Белый", 120, 1500);
+        check("WriteOff encode возвращает корректную строку", "PLA|Белый|120.0|1500.0".equals(WriteOffFileStorage.encode(writeOff1)));
+        WriteOff actualWriteOff = WriteOffFileStorage.decode("PLA|Белый|120.0|1500.0");
+        check("Соответствие материала исходной записи и после encode/decode", actualWriteOff.getMaterial().equals(writeOff1.getMaterial()));
+        check("Соответствие цвета исходной записи и после encode/decode", actualWriteOff.getColor().equals(writeOff1.getColor()));
+        check("Соответствие веса исходной записи и после encode/decode", actualWriteOff.getGrams() == writeOff1.getGrams());
+        check("Соответствие цены исходной записи и после encode/decode", actualWriteOff.getPricePerKg() == writeOff1.getPricePerKg());
+        check("Стоимость списания после decode — 180 ₽", approxEquals(actualWriteOff.cost(), 180.0, 0.001));
+
+        WriteOff writeOffA = new WriteOff("PLA","Белый", 120, 1500);
+        WriteOff writeOffB = new WriteOff("PETG", "Красный", 75.5, 1800);
+        List<WriteOff> writeOffList = new ArrayList<>();
+        writeOffList.add(writeOffA);
+        writeOffList.add(writeOffB);
+        Path pathWriteOff = Files.createTempFile("WriteOff-test-", ".txt");
+        try{
+            WriteOffFileStorage.saveToFile(pathWriteOff, writeOffList);
+            List<WriteOff> loadedWriteOffList = WriteOffFileStorage.loadFromFile(pathWriteOff);
+            boolean sameSize = writeOffList.size() == loadedWriteOffList.size();
+            check("Соответствие загруженного журнала и изначального", sameSize);
+            if (sameSize){
+                for (int i = 0; i < writeOffList.size(); i++) {
+                    WriteOff expected = writeOffList.get(i);
+                    WriteOff actual = loadedWriteOffList.get(i);
+                    check("Проверка соответствия записанного в файл и сохраненного значения журнала" + (i + 1) + " строка поле материал", expected.getMaterial().equals(actual.getMaterial()));
+                    check("Проверка соответствия записанного в файл и сохраненного значения журнала" + (i + 1) + " строка поле цвет", expected.getColor().equals(actual.getColor()));
+                    check("Проверка соответствия записанного в файл и сохраненного значения журнала" + (i + 1) + " строка поле вес", expected.getGrams() == actual.getGrams());
+                    check("Проверка соответствия записанного в файл и сохраненного значения журнала" + (i + 1) + " строка поле цена", expected.getPricePerKg() == actual.getPricePerKg());
+                    check("Проверка соответствия записанного в файл и сохраненного значения журнала" + (i + 1) + " строка поле стоимость", expected.cost() == actual.cost());
+                }
+            }
+        } finally {
+            Files.deleteIfExists(path);
+        }
     }
 
 
